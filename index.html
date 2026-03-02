@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northern Lights Experience Finder – Mood</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    margin: 0;
+    padding: 20px 16px 28px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f7f5f2;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 28px 28px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(27,58,47,0.09);
+  }
+
+  .badge {
+    display: inline-block;
+    background: #1B3A2F;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 100px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1B3A2F;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #7a8c85;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .strain-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #eef4f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 24px;
+  }
+  .strain-dot {
+    width: 10px; height: 10px;
+    background: #1B3A2F;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .strain-label { font-size: 12px; font-weight: 700; color: #1B3A2F; }
+  .strain-sub   { font-size: 11px; color: #5a8a6a; margin-left: auto; }
+
+  /* Progress */
+  .progress-wrap { display: flex; gap: 6px; margin-bottom: 24px; }
+  .pip {
+    height: 4px; border-radius: 100px; flex: 1;
+    background: #e8e8e8; transition: background 0.3s;
+  }
+  .pip.active { background: #1B3A2F; }
+  .pip.done   { background: #5a8a6a; }
+
+  /* Question */
+  .question-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #5a8a6a; margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 17px; font-weight: 700;
+    color: #1B3A2F; margin-bottom: 18px; line-height: 1.35;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex; align-items: center; gap: 14px;
+    background: #f7f5f2; border: 2px solid transparent;
+    border-radius: 12px; padding: 14px 16px;
+    cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    text-align: left; width: 100%;
+  }
+  .option-btn:hover { border-color: #1B3A2F; transform: translateY(-1px); }
+  .option-btn.selected { border-color: #1B3A2F; background: #eef4f0; }
+
+  .option-icon { font-size: 22px; flex-shrink: 0; width: 36px; text-align: center; }
+  .option-main { font-size: 14px; font-weight: 700; color: #1B3A2F; }
+  .option-sub  { font-size: 12px; color: #7a8c85; margin-top: 2px; }
+
+  /* Result */
+  .result { display: none; }
+
+  .result-hero {
+    background: #1B3A2F;
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .result-emoji { font-size: 42px; margin-bottom: 10px; display: block; }
+  .result-format {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #a8c8b0; margin-bottom: 6px;
+  }
+  .result-title { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 8px; }
+  .result-tagline { font-size: 13px; color: #a8c8b0; line-height: 1.5; }
+
+  .result-desc {
+    font-size: 14px; color: #5b6b65; line-height: 1.65;
+    margin-bottom: 18px;
+  }
+
+  .tip-box {
+    background: #f7f5f2; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 20px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 13px; color: #1B3A2F; line-height: 1.5; font-weight: 600; }
+
+  .result-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip {
+    background: #eef4f0; border-radius: 100px;
+    font-size: 12px; font-weight: 600;
+    color: #1B3A2F; padding: 5px 12px;
+  }
+
+  .cta-btn {
+    display: block; width: 100%;
+    background: #1B3A2F; color: #fff;
+    border: none; border-radius: 12px;
+    padding: 15px; font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none; margin-bottom: 10px;
+  }
+  .cta-btn:hover { background: #254f40; transform: translateY(-1px); }
+
+  .restart-btn {
+    background: none; border: none;
+    color: #7a8c85; font-size: 13px;
+    cursor: pointer; padding: 6px;
+    text-decoration: underline;
+    display: block; margin: 0 auto;
+  }
+  .restart-btn:hover { color: #1B3A2F; }
+
+  .start-btn {
+    display: block; width: 100%;
+    background: #1B3A2F; color: #fff;
+    border: none; border-radius: 12px;
+    padding: 15px; font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 4px;
+  }
+  .start-btn:hover { background: #254f40; transform: translateY(-1px); }
+
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 380px) {
+    .card { padding: 24px 18px 22px; }
+    h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+
+  <!-- Intro -->
+  <div id="intro" class="fade-in">
+    <div class="badge">Northern Lights</div>
+    <h1>How Should You Experience Northern Lights?</h1>
+    <p class="subtitle">Cart or flower? Daytime or evening? 3 quick questions to find the right format and timing for your session.</p>
+    <div class="strain-strip">
+      <div class="strain-dot"></div>
+      <span class="strain-label">Northern Lights · 95% Indica</span>
+      <span class="strain-sub">16–21% THC</span>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Find my experience →</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" style="display:none;">
+    <div class="progress-wrap" id="progress"></div>
+    <div class="question-label" id="q-label"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-hero">
+      <span class="result-emoji" id="r-emoji"></span>
+      <div class="result-format" id="r-format"></div>
+      <div class="result-title" id="r-title"></div>
+      <div class="result-tagline" id="r-tagline"></div>
+    </div>
+    <p class="result-desc" id="r-desc"></p>
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <span class="tip-text" id="r-tip"></span>
+    </div>
+    <div class="result-chips" id="r-chips"></div>
+    <button class="cta-btn" id="r-cta"></button>
+    <button class="restart-btn" onclick="restart()">Start over</button>
+  </div>
+
+</div>
+
+<script>
+  var questions = [
+    {
+      label: "Question 1 of 3",
+      text: "When are you planning your session?",
+      options: [
+        { icon: "☀️", main: "Daytime or afternoon", sub: "I've got things to do — errands, tasks, or light work", value: "day" },
+        { icon: "🌆", main: "Evening wind-down", sub: "Wrapping up the day, ready to decompress", value: "evening" },
+        { icon: "🌙", main: "Right before bed", sub: "I want to feel calm and drift off naturally", value: "bed" }
+      ]
+    },
+    {
+      label: "Question 2 of 3",
+      text: "What are your plans after you use it?",
+      options: [
+        { icon: "🚶", main: "Staying active", sub: "Light tasks, cleaning, cooking, moving around", value: "active" },
+        { icon: "🛋️", main: "Settling in", sub: "TV, music, chilling at home", value: "chill" },
+        { icon: "😴", main: "Going to sleep", sub: "Winding fully down for the night", value: "sleep" }
+      ]
+    },
+    {
+      label: "Question 3 of 3",
+      text: "How familiar are you with high-THC indicas?",
+      options: [
+        { icon: "🌱", main: "Pretty new to it", sub: "I want to ease in without overdoing it", value: "new" },
+        { icon: "🌿", main: "Some experience", sub: "I know how I respond, but I'm not a heavy user", value: "mid" },
+        { icon: "🌳", main: "Very experienced", sub: "High-THC indicas are familiar territory for me", value: "exp" }
+      ]
+    }
+  ];
+
+  var results = {
+    cart_light: {
+      emoji: "💨",
+      format: "Our Pick: Vape Cart",
+      title: "Cart for Functional Calm",
+      tagline: "Stay present, stay clear, stay in control.",
+      desc: "Northern Lights carts deliver a cleaner, more controlled experience — smooth onset, clear-headed calm, and body relaxation that doesn't slow you down. Since you're staying active, that movement will keep the effects light and functional rather than pulling you into the couch.",
+      tip: "Start with 1–2 small puffs and wait 15 minutes before deciding if you want more. Staying active after keeps the experience bright.",
+      chips: ["Smooth onset", "Clear-headed", "Functional calm", "Easy to dose"],
+      cta: "Shop Mood Flower →",
+      href: "https://mood.com/shop/product-category/flower"
+    },
+    cart_new: {
+      emoji: "💨",
+      format: "Our Pick: Vape Cart",
+      title: "Cart — the Beginner-Friendly Format",
+      tagline: "Start low, go slow, stay comfortable.",
+      desc: "For your first time with Northern Lights, a cart is the right call. It gives you precise control: one or two small puffs, a 15-minute check-in, and you can gauge your experience before going further. No commitment, no guessing.",
+      tip: "Choose a comfortable evening with no obligations. Have water nearby. If you feel like you've overdone it — you're safe, just lie down and wait it out.",
+      chips: ["Easy to control", "Start with 1–2 puffs", "No full commitment", "Smooth onset"],
+      cta: "Shop Mood Flower →",
+      href: "https://mood.com/shop/product-category/flower"
+    },
+    flower_evening: {
+      emoji: "🌿",
+      format: "Our Pick: Flower",
+      title: "Flower for Evening Unwind",
+      tagline: "Let Northern Lights do what it does best.",
+      desc: "This is Northern Lights' sweet spot. Flower delivers a fuller, richer experience that deepens over the first hour — perfect for when you're ready to settle in. Shoulders drop, jaw unclenches, and the mental chatter quiets. Settling onto the couch invites the strain to fully express itself.",
+      tip: "Give yourself 45–60 minutes for the full experience to arrive. Don't redose early — the build is part of the experience.",
+      chips: ["Full body effect", "Deep calm", "Mental quiet", "Builds over 1hr"],
+      cta: "Shop Mood Flower →",
+      href: "https://mood.com/shop/product-category/flower"
+    },
+    flower_bed: {
+      emoji: "🌙",
+      format: "Our Pick: Flower",
+      title: "Flower 1–2 Hours Before Bed",
+      tagline: "Wind down your body. Quiet your mind.",
+      desc: "Northern Lights flower about an hour or two before bed gives you time to enjoy the full experience while everything naturally winds down — muscles get heavy in the best way, mental chatter fades, and rest comes easier. Users consistently report this timing makes the transition into restful hours feel natural rather than forced.",
+      tip: "Don't wait until you're already in bed. Use it 60–90 minutes before so you can enjoy the experience and drift off at your own pace.",
+      chips: ["Pre-sleep timing", "Deep muscle release", "Mental calm", "Restful transition"],
+      cta: "Shop Mood Flower →",
+      href: "https://mood.com/shop/product-category/flower"
+    }
+  };
+
+  var answers = [];
+  var current = 0;
+
+  function startQuiz() {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    renderQuestion();
+    sendHeight();
+  }
+
+  function renderQuestion() {
+    var q = questions[current];
+    var prog = document.getElementById('progress');
+    prog.innerHTML = '';
+    for (var i = 0; i < questions.length; i++) {
+      var pip = document.createElement('div');
+      pip.className = 'pip' + (i < current ? ' done' : i === current ? ' active' : '');
+      prog.appendChild(pip);
+    }
+    document.getElementById('q-label').textContent = q.label;
+    document.getElementById('q-text').textContent = q.text;
+
+    var opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.options.forEach(function(o) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML =
+        '<span class="option-icon">' + o.icon + '</span>' +
+        '<span><div class="option-main">' + o.main + '</div><div class="option-sub">' + o.sub + '</div></span>';
+      btn.onclick = (function(val, b) { return function() { pick(val, b); }; })(o.value, btn);
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('quiz').classList.remove('fade-in');
+    void document.getElementById('quiz').offsetWidth;
+    document.getElementById('quiz').classList.add('fade-in');
+    sendHeight();
+  }
+
+  function pick(value, btn) {
+    document.querySelectorAll('.option-btn').forEach(function(b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+    answers[current] = value;
+    setTimeout(function() {
+      current++;
+      if (current < questions.length) { renderQuestion(); }
+      else { showResult(); }
+    }, 340);
+  }
+
+  function getResult() {
+    var a0 = answers[0], a1 = answers[1], a2 = answers[2];
+    // Bedtime → flower bed
+    if (a0 === 'bed' || a1 === 'sleep') return 'flower_bed';
+    // Evening + settling in → flower evening
+    if (a0 === 'evening' && (a1 === 'chill' || a1 === 'sleep')) return 'flower_evening';
+    // New user → cart new (safer intro)
+    if (a2 === 'new') return 'cart_new';
+    // Daytime or active → cart light
+    if (a0 === 'day' || a1 === 'active') return 'cart_light';
+    // Default evening + some exp → flower evening
+    return 'flower_evening';
+  }
+
+  function showResult() {
+    document.getElementById('quiz').style.display = 'none';
+    var r = results[getResult()];
+    var el = document.getElementById('result');
+    el.style.display = 'block';
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+
+    document.getElementById('r-emoji').textContent = r.emoji;
+    document.getElementById('r-format').textContent = r.format;
+    document.getElementById('r-title').textContent = r.title;
+    document.getElementById('r-tagline').textContent = r.tagline;
+    document.getElementById('r-desc').textContent = r.desc;
+    document.getElementById('r-tip').textContent = r.tip;
+
+    var chips = document.getElementById('r-chips');
+    chips.innerHTML = '';
+    r.chips.forEach(function(c) {
+      var span = document.createElement('span');
+      span.className = 'chip';
+      span.textContent = c;
+      chips.appendChild(span);
+    });
+
+    var cta = document.getElementById('r-cta');
+    cta.textContent = r.cta;
+    cta.onclick = function() { window.open(r.href, '_blank'); };
+    sendHeight();
+  }
+
+  function restart() {
+    answers = []; current = 0;
+    document.getElementById('result').style.display = 'none';
+    var intro = document.getElementById('intro');
+    intro.style.display = 'block';
+    intro.classList.remove('fade-in');
+    void intro.offsetWidth;
+    intro.classList.add('fade-in');
+    sendHeight();
+  }
+
+  function sendHeight() {
+    setTimeout(function() {
+      window.parent.postMessage({ iframeHeight: document.body.scrollHeight }, '*');
+    }, 50);
+  }
+
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  var observer = new MutationObserver(sendHeight);
+  observer.observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+</html>
